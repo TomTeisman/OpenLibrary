@@ -94,4 +94,9 @@ class BookTest {
 
         assertEquals(isbn, book.getIsbn());
     }
+
+    @Test
+    void test_fail() {
+        assertTrue(false);
+    }
 }
