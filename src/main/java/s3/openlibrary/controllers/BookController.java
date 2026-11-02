@@ -1,28 +1,28 @@
 package s3.openlibrary.controllers;
 
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
 import s3.openlibrary.controllers.responses.BookResponse;
-
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import s3.openlibrary.controllers.responses.WorkResponse;
+import s3.openlibrary.services.OpenLibraryService;
 
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
-    private final RestClient restClient;
+    private final OpenLibraryService openLibraryService;
 
-    public BookController() {
-        this.restClient = RestClient.builder().build();
+    public BookController(OpenLibraryService openLibraryService) {
+        this.openLibraryService = openLibraryService;
     }
 
-    @GetMapping("/{name}")
+    @CrossOrigin
+    @GetMapping("/name/{name}")
     public BookResponse getBookByName(@PathVariable("name") String name) {
-        String encodedName = URLEncoder.encode(name, StandardCharsets.UTF_8);
+        return openLibraryService.searchBook(name);
+    }
 
-        return restClient.get()
-                .uri("https://openlibrary.org/search.json?q=" + encodedName + "&fields=author_name,title,isbn,olid")
-                .retrieve()
-                .body(BookResponse.class);
+    @CrossOrigin
+    @GetMapping("/olid/{olid}")
+    public WorkResponse getBookByOLID(@PathVariable("olid") String olid) {
+        return openLibraryService.getBookByOLID(olid);
     }
 }
