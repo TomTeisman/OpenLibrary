@@ -64,34 +64,16 @@ class BookTest {
     }
 
     @Test
-    void getIsbn_returns_list_of_isbns() {
-        ArrayList<String> isbn = new ArrayList<>();
-        isbn.add("123-456-7890");
-        isbn.add("456-123-9870");
-        isbn.add("987-654-3210");
-
+    void test_getKey_returns_key() {
         Book book = new Book();
-        book.setIsbn(isbn);
+        book.setKey("/books/OL12345W");
 
-        assertEquals(isbn, book.getIsbn());
+        assertEquals("/books/OL12345W", book.getKey());
     }
 
     @Test
-    void getIsbn_returns_null_when_empty() {
+    void test_getKey_returns_null_when_not_set() {
         Book book = new Book();
-        assertNull(book.getIsbn());
-    }
-
-    @Test
-    void test_setIsbn() {
-        ArrayList<String> isbn = new ArrayList<>();
-        isbn.add("123-456-7890");
-        isbn.add("456-123-9870");
-        isbn.add("987-654-3210");
-
-        Book book = new Book();
-        book.setIsbn(isbn);
-
-        assertEquals(isbn, book.getIsbn());
+        assertNull(book.getKey());
     }
 }
