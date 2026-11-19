@@ -13,7 +13,7 @@ public class WorkResponse {
     private String title;
 
     @JsonProperty("description")
-    private String description;
+    private Object description;
 
     @JsonProperty("key")
     private String key;
