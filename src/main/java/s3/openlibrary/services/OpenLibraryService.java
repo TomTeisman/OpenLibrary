@@ -4,9 +4,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import s3.openlibrary.controllers.responses.BookResponse;
 import s3.openlibrary.controllers.responses.OpenLibrarySearchResponse;
+import s3.openlibrary.controllers.responses.OpenLibraryWorkResponse;
 import s3.openlibrary.controllers.responses.SubjectResponse;
-import s3.openlibrary.controllers.responses.WorkResponse;
 import s3.openlibrary.domain.OpenLibraryBook;
+import s3.openlibrary.domain.OpenLibraryWork;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -42,28 +43,26 @@ public class OpenLibraryService {
      *
      * @param title The title of the book to fetch
      */
-    public List<BookResponse> searchBook(String title) {
+    public OpenLibrarySearchResponse searchBook(String title) {
         String encodedTitle = URLEncoder.encode(title, StandardCharsets.UTF_8);
 
-        OpenLibrarySearchResponse openLibrarySearchResponse = restClient.get()
+        return restClient.get()
             .uri(this.OpenLibraryUrl + "search.json?title=" + encodedTitle + "&fields=author_name,title,key,description")
             .retrieve()
             .body(OpenLibrarySearchResponse.class);
-
-        return openLibrarySearchResponse.getBooks().stream().map(this::convertToBookResponse).toList();
     }
 
     /**
      * Fetch a book using its OpenLibrary ID
      *
      * @param OLID The OpenLibrary ID of the book to fetch
-     * @return WorkResponse
+     * @return OpenLibraryWorkResponse
      */
-    public WorkResponse getBookByOLID(String OLID) {
+    public OpenLibraryWorkResponse getBookByOLID(String OLID) {
         return restClient.get()
             .uri(this.OpenLibraryUrl + "works/" + OLID + ".json")
             .retrieve()
-            .body(WorkResponse.class);
+            .body(OpenLibraryWorkResponse.class);
     }
 
     /**
@@ -84,4 +83,22 @@ public class OpenLibraryService {
         return bookResponse;
     }
 
+    /**
+     * Convert an OpenLibraryWork object into a BookResponse object
+     *
+     * @param openLibraryWork The OpenLibraryWork object to convert
+     */
+    private BookResponse convertOpenLibraryWorkToBookResponse(OpenLibraryWork openLibraryWork) {
+        BookResponse bookResponse = new BookResponse();
+
+        String workOlid = openLibraryWork.getKey().split("/")[openLibraryWork.getKey().split("/").length - 1];
+
+        bookResponse.setOlid(workOlid);
+        bookResponse.setTitle(openLibraryWork.getTitle());
+        if (openLibraryWork.getDescription() != null) {
+            bookResponse.setDescription(openLibraryWork.getDescription().get("value").asString());
+        }
+
+        return bookResponse;
+    }
 }

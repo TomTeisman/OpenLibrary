@@ -8,7 +8,7 @@ import java.util.List;
 
 @Getter
 @Setter
-public class WorkResponse {
+public class OpenLibraryWorkResponse {
     @JsonProperty("title")
     private String title;
 

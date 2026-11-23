@@ -6,6 +6,8 @@ import s3.openlibrary.entities.Book;
 import s3.openlibrary.repositories.BookRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Service
 public class BookService {
@@ -15,10 +17,43 @@ public class BookService {
         this.bookRepository = bookRepository;
     }
 
+    /**
+     * Get all books from storage
+     *
+     * @return List<BookResponse>
+     */
     public List<BookResponse> getAllBooks() {
         List<Book> books = bookRepository.findAll();
 
         return books.stream().map(this::convertToBookResponse).toList();
+    }
+
+    /**
+     * Get a specific book from storage
+     *
+     * @param id Integer
+     * @return BookResponse
+     */
+    public BookResponse getBookById(Integer id) {
+        Optional<Book> book = bookRepository.findById(id);
+
+        if (book.isEmpty()) {
+            throw new NoSuchElementException("No book found with id '" + id + "'");
+        }
+
+        return this.convertToBookResponse(book.get());
+    }
+
+    /**
+     * Create a new book in storage
+     *
+     * @param book Book entity
+     * @return BookResponse
+     */
+    public BookResponse createNewBook(Book book) {
+        Book bookEntry = bookRepository.save(book);
+
+        return this.convertToBookResponse(bookEntry);
     }
 
     /**
