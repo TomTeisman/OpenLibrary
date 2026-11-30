@@ -6,7 +6,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import s3.openlibrary.controllers.requests.CreateBookRequest;
 import s3.openlibrary.controllers.requests.UpdateBookRequest;
+import s3.openlibrary.controllers.responses.BookResponse;
 import s3.openlibrary.entities.Book;
+import s3.openlibrary.mappers.BookMapper;
 import s3.openlibrary.repositories.BookRepository;
 
 import java.util.List;
@@ -22,17 +24,19 @@ public class BookController {
     }
 
     @GetMapping
-    public List<Book> index() {
-        return bookRepository.findAll();
+    public List<BookResponse> index() {
+        return bookRepository.findAll().stream().map(BookMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Book show(@PathVariable("id") Integer id) {
-        return bookRepository.findById(id).orElseThrow(() -> new NoSuchElementException("No resource found with id '" + id + "'"));
+    public BookResponse show(@PathVariable("id") Integer id) {
+        Book book = bookRepository.findById(id).orElseThrow(() -> new NoSuchElementException("No resource found with id '" + id + "'"));
+
+        return BookMapper.toResponse(book);
     }
 
     @PostMapping
-    public ResponseEntity<Book> store(@Valid @RequestBody CreateBookRequest request) {
+    public ResponseEntity<BookResponse> store(@Valid @RequestBody CreateBookRequest request) {
         Book book = new Book();
 
         book.setOlid(request.getOlid());
@@ -41,13 +45,11 @@ public class BookController {
 
         Book newBook = bookRepository.save(book);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(newBook);
+        return ResponseEntity.status(HttpStatus.CREATED).body(BookMapper.toResponse(newBook));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Book> update(@PathVariable("id") Integer id, @Valid @RequestBody UpdateBookRequest newBook) {
+    public ResponseEntity<BookResponse> update(@PathVariable("id") Integer id, @Valid @RequestBody UpdateBookRequest newBook) {
         Book book = bookRepository.findById(id).orElseThrow(() -> new NoSuchElementException("No resource found with id '" + id + "'"));
 
         book.setOlid(newBook.getOlid());
@@ -56,11 +58,12 @@ public class BookController {
 
         Book changedBook = bookRepository.save(book);
 
-        return ResponseEntity.status(HttpStatus.OK).body(changedBook);
+        return ResponseEntity.status(HttpStatus.OK).body(BookMapper.toResponse(changedBook));
     }
 
     @DeleteMapping("/{id}")
-    public void destroy(@PathVariable("id") Integer id) {
+    public ResponseEntity<Void> destroy(@PathVariable("id") Integer id) {
         bookRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
