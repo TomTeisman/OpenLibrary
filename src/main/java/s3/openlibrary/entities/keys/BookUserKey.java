@@ -12,8 +12,8 @@ import java.io.Serializable;
 @Embeddable
 public class BookUserKey implements Serializable {
     @Column(name = "book_id")
-    Integer book_id;
+    Integer bookId;
 
     @Column(name = "user_id")
-    Integer user_id;
+    Integer userId;
 }

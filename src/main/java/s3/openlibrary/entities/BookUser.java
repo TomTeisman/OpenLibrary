@@ -16,21 +16,24 @@ public class BookUser {
     BookUserKey id;
 
     @ManyToOne
-    @MapsId("book_id")
+    @MapsId("bookId")
     @JoinColumn(name = "book_id")
     @JsonBackReference("book-bookUsers")
     Book book;
 
     @ManyToOne
-    @MapsId("user_id")
+    @MapsId("userId")
     @JoinColumn(name = "user_id")
     @JsonBackReference("user-bookUsers")
     User user;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reading_status")
-    ReadingStatus reading_status;
+    ReadingStatus readingStatus;
 
-    Integer total_pages;
-    Integer current_page;
+    @Column(name = "total_pages")
+    Integer totalPages;
+
+    @Column(name = "current_page")
+    Integer currentPage;
 }
