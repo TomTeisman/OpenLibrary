@@ -22,5 +22,5 @@ public class Book {
 
     @OneToMany(mappedBy = "book")
     @JsonManagedReference("book-bookUsers")
-    private List<BookUser> users = new ArrayList<>();;
+    private List<BookUser> users = new ArrayList<>();
 }

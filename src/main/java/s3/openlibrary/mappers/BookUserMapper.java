@@ -5,6 +5,8 @@ import s3.openlibrary.controllers.responses.BookUserResponse;
 import s3.openlibrary.entities.BookUser;
 
 public class BookUserMapper {
+    private BookUserMapper() {}
+
     public static BookUserResponse toResponse(BookUser bookUser) {
         BookResponse bookResponse = BookMapper.toResponse(bookUser.getBook());
 
