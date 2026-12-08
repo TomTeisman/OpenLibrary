@@ -14,7 +14,7 @@ CREATE TABLE `books` (
 CREATE TABLE `book_user` (
     book_id BIGINT,
     user_id BIGINT,
-    reading_status VARCHAR(50),
+    reading_status ENUM('UNREAD', 'READING', 'READ'),
     total_pages BIGINT UNSIGNED,
     current_page BIGINT UNSIGNED,
 

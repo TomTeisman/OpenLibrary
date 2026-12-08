@@ -1,8 +1,12 @@
 package s3.openlibrary.entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -14,4 +18,8 @@ public class User {
     private Integer id;
     private String name;
     private String email;
+
+    @OneToMany(mappedBy = "user")
+    @JsonManagedReference("user-bookUsers")
+    private List<BookUser> books = new ArrayList<>();
 }
