@@ -18,6 +18,7 @@ public class User {
     private Integer id;
     private String name;
     private String email;
+    private String password;
 
     @OneToMany(mappedBy = "user")
     @JsonManagedReference("user-bookUsers")
