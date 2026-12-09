@@ -72,9 +72,14 @@ jacocoTestReport {
     }
 }
 
+bootJar {
+    archiveFileName = "app.jar"
+}
+
 def dotenv = io.github.cdimascio.dotenv.Dotenv.configure()
     .directory(project.rootDir.absolutePath)
     .filename(".env")
+    .ignoreIfMissing()
     .load()
 
 flyway {
