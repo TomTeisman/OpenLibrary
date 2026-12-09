@@ -5,6 +5,7 @@ buildscript {
 
     dependencies {
         classpath 'org.flywaydb:flyway-mysql:12.4.0'
+        classpath 'io.github.cdimascio:dotenv-java:3.2.0'
     }
 }
 
@@ -44,6 +45,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation:4.1.0")
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'io.github.cdimascio:dotenv-java:3.2.0'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -70,9 +72,17 @@ jacocoTestReport {
     }
 }
 
+def dotenv = io.github.cdimascio.dotenv.Dotenv.configure()
+    .directory(project.rootDir.absolutePath)
+    .filename(".env")
+    .load()
+
 flyway {
-    url = 'jdbc:mysql://localhost:3306/bookbase_db'
-    user = 'root'
-    password = 'password'
+    url = "jdbc:mysql://${dotenv.get('DB_HOST')}:${dotenv.get('DB_PORT', '3306')}/${dotenv.get('DB_NAME')}"
+    user = dotenv.get('DB_USER')
+    password = dotenv.get('DB_PASSWORD')
+
+    locations = ['filesystem:src/main/resources/db/migration']
+
     cleanDisabled = false
 }
